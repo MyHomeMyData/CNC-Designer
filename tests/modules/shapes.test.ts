@@ -214,6 +214,45 @@ describe('shapes', () => {
     });
   });
 
+  it('draws a hexagon about the origin, two edges parallel to X', () => {
+    const { polylines, points } = generateShapes({ shape: 'hexagon', radius: 50, angle: 0 });
+    const h = 43.301270189; // 50 * sqrt(3) / 2
+    expect(points).toEqual([]);
+    expect(polylines).toEqual([
+      {
+        points: [
+          { x: 50, y: 0 },
+          { x: 25, y: h },
+          { x: -25, y: h },
+          { x: -50, y: 0 },
+          { x: -25, y: -h },
+          { x: 25, y: -h },
+        ],
+        closed: true,
+      },
+    ]);
+  });
+
+  it('turns the hexagon counter-clockwise by the edge angle', () => {
+    const corners = (angle: number) =>
+      generateShapes({ shape: 'hexagon', radius: 50, angle }).polylines[0]?.points ?? [];
+    // at 10 degrees the top edge, running from right to left, points to 190
+    const none = { x: NaN, y: NaN };
+    const [, right = none, left = none] = corners(10);
+    const slope = Math.atan2(right.y - left.y, right.x - left.x);
+    expect((slope * 180) / Math.PI).toBeCloseTo(10, 6);
+    for (const corner of corners(10)) expect(Math.hypot(corner.x, corner.y)).toBeCloseTo(50, 6);
+    // at 90 degrees two edges are parallel to Y
+    const xs = corners(90).map((corner) => corner.x);
+    expect(corners(90)[0]).toEqual({ x: 0, y: 50 });
+    expect(xs[1]).toBe(xs[2]);
+    expect(xs[4]).toBe(xs[5]);
+  });
+
+  it('rejects a hexagon without a size', () => {
+    expect(parseShapesParams({ shape: 'hexagon', radius: 0, angle: 0 })).toBeNull();
+  });
+
   it('creates a grid of points, row by row', () => {
     const { polylines, points } = generateShapes({
       shape: 'grid',

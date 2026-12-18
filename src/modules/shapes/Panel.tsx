@@ -13,6 +13,7 @@ const SHAPE_OPTIONS: readonly { value: ShapeKind; label: string }[] = [
   { value: 'rectangle', label: 'Rectangle' },
   { value: 'circle', label: 'Circle' },
   { value: 'ellipse', label: 'Ellipse' },
+  { value: 'hexagon', label: 'Hexagon' },
   { value: 'grid', label: 'Point grid' },
 ];
 
@@ -96,6 +97,28 @@ export function ShapesPanel({ params, onChange }: PanelProps<ShapesParams>) {
             value={params.height}
             onCommit={(height) => change({ ...params, height })}
           />
+        </>
+      )}
+      {params.shape === 'hexagon' && (
+        <>
+          <NumberField
+            label="Circumradius"
+            unit="mm"
+            title="Radius of the circle through the six corners"
+            value={params.radius}
+            onCommit={(radius) => change({ ...params, radius })}
+          />
+          <NumberField
+            label="Edge angle"
+            unit="°"
+            title="Between two of the edges and the X axis, counter-clockwise"
+            value={params.angle}
+            onCommit={(angle) => change({ ...params, angle })}
+          />
+          <p className="hint">
+            The centre of the circle is at Position X and Y. Scale X and Y stretch the hexagon after
+            it has been turned by the edge angle.
+          </p>
         </>
       )}
       {params.shape === 'grid' && (

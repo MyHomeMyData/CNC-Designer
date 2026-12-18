@@ -23,6 +23,13 @@ const schema = z.discriminatedUnion('shape', [
   z.strictObject({ shape: z.literal('circle'), diameter: positive }),
   z.strictObject({ shape: z.literal('ellipse'), width: positive, height: positive }),
   z.strictObject({
+    shape: z.literal('hexagon'),
+    /** Radius of the circle through the six corners. */
+    radius: positive,
+    /** Angle in degrees between two of the edges and the X axis. */
+    angle: z.number().finite(),
+  }),
+  z.strictObject({
     shape: z.literal('grid'),
     columns: count,
     rows: count,
@@ -38,6 +45,8 @@ const schema = z.discriminatedUnion('shape', [
  *   corners: the corner of the box around it)
  * - `circle`: centre at the layer origin
  * - `ellipse`: centre at the layer origin, axes along X and Y
+ * - `hexagon`: centre at the layer origin, turned counter-clockwise by
+ *   `angle`; at 0 two edges run parallel to X
  * - `grid`: points for drilling, first point at the layer origin
  */
 export type ShapesParams = z.infer<typeof schema>;
@@ -48,6 +57,7 @@ export const SHAPE_DEFAULTS: { readonly [K in ShapeKind]: Extract<ShapesParams, 
   rectangle: { shape: 'rectangle', width: 100, height: 60, cornerRadius: 0 },
   circle: { shape: 'circle', diameter: 80 },
   ellipse: { shape: 'ellipse', width: 120, height: 80 },
+  hexagon: { shape: 'hexagon', radius: 50, angle: 0 },
   grid: { shape: 'grid', columns: 5, rows: 3, spacingX: 20, spacingY: 20 },
 };
 
@@ -109,6 +119,21 @@ function rectanglePolyline(params: RectangleParams): Polyline {
 
 function samePoint(a: Vec2, b: Vec2): boolean {
   return Math.abs(a.x - b.x) < 1e-9 && Math.abs(a.y - b.y) < 1e-9;
+}
+
+/**
+ * A regular hexagon about the origin, counter-clockwise. With an edge angle
+ * of 0 the first corner lies on the X axis, so the edges at the top and at
+ * the bottom are parallel to it.
+ */
+function hexagonPolyline(radius: number, edgeAngle: number): Polyline {
+  // Without the rounding, edges parallel to an axis would be off by 1e-15.
+  const clean = (value: number) => Math.round(value * 1e9) / 1e9 + 0;
+  const points = [0, 60, 120, 180, 240, 300].map((corner) => {
+    const angle = ((edgeAngle + corner) * Math.PI) / 180;
+    return { x: clean(radius * Math.cos(angle)), y: clean(radius * Math.sin(angle)) };
+  });
+  return { points, closed: true };
 }
 
 /** Smallest side length that pulling an edge can produce, in mm. */
@@ -231,6 +256,8 @@ export function generateShapes(params: ShapesParams): Geometry {
       });
       return { polylines: [{ points, closed: true }], points: [] };
     }
+    case 'hexagon':
+      return { polylines: [hexagonPolyline(params.radius, params.angle)], points: [] };
     case 'grid': {
       const points: Vec2[] = [];
       for (let row = 0; row < params.rows; row++) {

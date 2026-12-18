@@ -40,13 +40,13 @@ setting the zero point.
 
 A design consists of layers. Choose a kind of layer and press _Add layer_:
 
-| Kind          | What it is                                              |
-| ------------- | ------------------------------------------------------- |
-| Basic shape   | A line, rectangle, circle, ellipse, or a grid of points |
-| SVG import    | Paths from an SVG file                                  |
-| G-code import | Paths from a G-code file, e.g. from Sandify             |
-| Text          | Letters as outlines                                     |
-| String art    | Nails to drill, with threads strung between them        |
+| Kind          | What it is                                                       |
+| ------------- | ---------------------------------------------------------------- |
+| Basic shape   | A line, rectangle, circle, ellipse, hexagon, or a grid of points |
+| SVG import    | Paths from an SVG file                                           |
+| G-code import | Paths from a G-code file, e.g. from Sandify                      |
+| Text          | Letters as outlines                                              |
+| String art    | Nails to drill, with threads strung between them                 |
 
 Layers are worked from top to bottom. The arrows change the order, the
 checkbox hides a layer (hidden layers are not exported), ✕ deletes it.
@@ -79,6 +79,13 @@ not its scale.
 
 An **ellipse** is given by its width and height, with its centre at the
 layer position. It has the same four handles, at the ends of its axes.
+
+A **hexagon** is given by its _Circumradius_, the radius of the circle
+through its corners, with the centre of that circle at the layer position.
+_Edge angle_ is the angle between two of its edges and the X axis; at 0 the
+edges at the top and at the bottom are parallel to X. _Scale X_ and
+_Scale Y_ of the layer stretch the hexagon after it has been turned by this
+angle, while _Rotation_ turns the stretched hexagon.
 
 _Corner radius_ rounds all four corners with the same radius; 0 gives sharp
 corners. The radius is limited to half of the shorter side, and the size of
