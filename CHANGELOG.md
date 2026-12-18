@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Basic shape: hexagon, given by the radius of the circle through its
+  corners and the angle of its edges to the X axis
 - String art: _Opaque threads_ below the drawing shows the threads fully
   covering, as on the finished piece
 - String art: rows of nails on spirals, with a shape that sets how fast

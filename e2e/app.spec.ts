@@ -24,6 +24,26 @@ test('design shapes and export one G-code file per tool', async ({ page }) => {
   expect(file.text).not.toMatch(/G10|G92|G54|M3\b/);
 });
 
+test('a hexagon is placed by its centre and stretched by the layer scale', async ({ page }) => {
+  await openApp(page);
+  await addLayer(page, 'Basic shape');
+  await page.getByLabel('Shape').selectOption('hexagon');
+  await setNumber(page, 'Circumradius', 100);
+  await setNumber(page, 'Position X', 300);
+  await setNumber(page, 'Position Y', 200);
+  await setNumber(page, 'Edge angle', 90);
+  await setNumber(page, 'Scale Y', 1.5);
+
+  await page.getByRole('button', { name: /^G-code/ }).click();
+  const file = await downloadText(page, () => page.locator('.program button').first().click());
+  // the corners at the top and at the bottom, 1.5 * 100 mm from the centre
+  expect(file.text).toContain('X300.000 Y350.000');
+  expect(file.text).toContain('X300.000 Y50.000');
+  // two edges parallel to Y, 100 * sqrt(3) / 2 from the centre
+  expect(file.text).toContain('X213.397');
+  expect(file.text).toContain('X386.603');
+});
+
 test('refuse to export moves outside the work area, and undo', async ({ page }) => {
   await openApp(page);
   await addLayer(page, 'Basic shape');
